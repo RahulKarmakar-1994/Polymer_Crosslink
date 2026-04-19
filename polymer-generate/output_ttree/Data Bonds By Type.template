@@ -1,0 +1,4 @@
+    @/bond:HPForceField/Backbone1   @/atom:HPForceField/HR @/atom:HPForceField/HR
+    @/bond:HPForceField/Backbone2   @/atom:HPForceField/HR @/atom:HPForceField/PR
+    @/bond:HPForceField/Backbone3   @/atom:HPForceField/PR @/atom:HPForceField/PR
+

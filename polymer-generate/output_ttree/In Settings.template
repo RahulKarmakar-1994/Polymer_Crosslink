@@ -1,0 +1,5 @@
+    pair_coeff  @/atom:HPForceField/HR  @/atom:HPForceField/HR   lj/cut         1.0 1.0
+    pair_coeff  @/atom:HPForceField/PR  @/atom:HPForceField/PR   lj/cut         1.0 1.0
+      bond_coeff     @/bond:HPForceField/Backbone1   harmonic    30.0   3.7
+      bond_coeff     @/bond:HPForceField/Backbone2   harmonic    30.0   3.7
+      bond_coeff     @/bond:HPForceField/Backbone3   harmonic    30.0   3.7

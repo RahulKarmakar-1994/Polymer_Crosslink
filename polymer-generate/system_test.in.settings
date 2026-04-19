@@ -1,0 +1,5 @@
+pair_coeff  1  1   lj/cut         1.0 1.0
+pair_coeff  2  2   lj/cut         1.0 1.0
+bond_coeff     1   harmonic    30.0   3.7
+bond_coeff     2   harmonic    30.0   3.7
+bond_coeff     3   harmonic    30.0   3.7

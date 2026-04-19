@@ -1,0 +1,78 @@
+import "monomer_H.lt"      # defines the "h" molecular subunit
+import "monomer_P.lt"      # defines the "p" molecular subunit
+
+
+
+Polymer {
+
+  create_var {$mol}  # optional:force all monomers to share the same molecule-ID
+                     # (The "Data Atoms" in H and P must use "$mol:..." notation.)
+
+  # This causes mon1,mon2,mon3,...,mon14 to share the same molecule counter
+  # because in the forcefield.lt file, the "..." in "$mol:..." preferentially 
+  # looks for a counter of that type in a parent molecule or earlier ancestor.
+
+
+  # A polymer of alternating "h" and "p" monomers:
+
+mon1=new h.move(0.0,0,0)
+mon2=new h.move(1.0,0,0)
+mon3=new h.move(2.0,0,0)
+mon4=new h.move(3.0,0,0)
+mon5=new h.move(4.0,0,0)
+mon6=new h.move(5.0,0,0)
+mon7=new h.move(6.0,0,0)
+mon8=new h.move(7.0,0,0)
+mon9=new h.move(8.0,0,0)
+mon10=new h.move(9.0,0,0)
+mon11=new h.move(10.0,0,0)
+mon12=new h.move(11.0,0,0)
+mon13=new h.move(12.0,0,0)
+mon14=new h.move(13.0,0,0)
+mon15=new h.move(14.0,0,0)
+mon16=new h.move(15.0,0,0)
+mon17=new h.move(16.0,0,0)
+mon18=new h.move(17.0,0,0)
+mon19=new h.move(18.0,0,0)
+mon20=new h.move(19.0,0,0)
+
+
+
+# Now, link the monomers together this way:
+write("Data Bond List") {
+
+$bond:backbone1 $atom:mon1/h $atom:mon2/h
+$bond:backbone2 $atom:mon2/h $atom:mon3/h
+$bond:backbone3 $atom:mon3/h $atom:mon4/h
+$bond:backbone4 $atom:mon4/h $atom:mon5/h
+$bond:backbone5 $atom:mon5/h $atom:mon6/h
+$bond:backbone6 $atom:mon6/h $atom:mon7/h
+$bond:backbone7 $atom:mon7/h $atom:mon8/h
+$bond:backbone8 $atom:mon8/h $atom:mon9/h
+$bond:backbone9 $atom:mon9/h $atom:mon10/h
+$bond:backbone10 $atom:mon10/h $atom:mon11/h
+$bond:backbone11 $atom:mon11/h $atom:mon12/h
+$bond:backbone12 $atom:mon12/h $atom:mon13/h
+$bond:backbone13 $atom:mon13/h $atom:mon14/h
+$bond:backbone14 $atom:mon14/h $atom:mon15/h
+$bond:backbone15 $atom:mon15/h $atom:mon16/h
+$bond:backbone16 $atom:mon16/h $atom:mon17/h
+$bond:backbone17 $atom:mon17/h $atom:mon18/h
+$bond:backbone18 $atom:mon18/h $atom:mon19/h
+$bond:backbone19 $atom:mon19/h $atom:mon20/h
+  }
+
+
+  # Use "Data Bonds" instead if you prefer to assign the bond types manually:
+  # write("Data Bonds") {
+  #  $bond:backbone1 @bond:Backbone $atom:mon1/ca $atom:mon2/ca
+  #  $bond:backbone2 @bond:Backbone $atom:mon2/ca $atom:mon3/ca
+  #       :               :              :             :
+  # }
+
+} # Polymer
+
+
+
+# Angle, dihedral and improper interactions between monomers will be generated
+# automatically according to the instructions in the "forcefield.lt" file.

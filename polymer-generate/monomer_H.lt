@@ -1,0 +1,19 @@
+# Define the "H" monomer type  ("H" <--> "hydrophobic")
+
+import "forcefield.lt"   # defines "HPForceField"
+
+h inherits HPForceField {
+
+  # atom-id(name)  mol-id   atom-type  charge  x     y        z
+write("Data Atoms") {
+$atom:h      $mol:...  @atom:HR   0.0 0.000  1.0000   0.5000000
+    }
+
+
+}
+
+
+#  Note: The "..." in "$mol:..." tells moltemplate that this molecule may
+#        be a part of a larger molecule, and (if so) to use the larger
+#        molecule's id number as it's own.
+
