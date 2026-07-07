@@ -1,0 +1,19 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+
+# LAMMPS / MC run outputs
+log.lammps
+restart.data
+system.data
+traj-current.lammpstrj
+traj-*.lammpstrj
+pairdistance.dump
+thermo.data
+excess_bonds.txt
+surface_tension.txt
+MCoutput.txt
+exchange_bonds_w_time.txt
+neighbourlist
+neighbourlist.txt
+distancelist.txt

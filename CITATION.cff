@@ -1,0 +1,78 @@
+cff-version: 1.2.0
+title: "Polymer Crosslinking MC/MD Workflows"
+message: "If you use this code, please cite the papers listed in this file."
+type: software
+authors:
+  - family-names: Karmakar
+    given-names: Rahul
+version: "1.0.0"
+date-released: "2026-07-07"
+abstract: "Monte Carlo and molecular dynamics workflows for reversible polymer crosslinking, thin-film crosslinking, and bond-exchange simulations using LAMMPS."
+keywords:
+  - polymer
+  - crosslinking
+  - Monte Carlo
+  - molecular dynamics
+  - LAMMPS
+references:
+  - type: article
+    title: "Computer simulations of entropic cohesion in reversibly crosslinked polymers"
+    authors:
+      - family-names: Karmakar
+        given-names: Rahul
+      - family-names: Venkatareddy
+        given-names: Nayana
+      - name: Himanshu
+      - family-names: Valsecchi
+        given-names: Michele
+      - family-names: Maiti
+        given-names: Prabal K.
+      - family-names: Sastry
+        given-names: Srikanth
+      - family-names: Kumar
+        given-names: Sanat K.
+      - family-names: Patra
+        given-names: Tarak K.
+    journal: "Soft Matter"
+    year: 2025
+    volume: 21
+    start: 348
+    end: 355
+    doi: "10.1039/D4SM01161A"
+  - type: article
+    title: "Rouse mode analysis of chain relaxation in reversibly crosslinked polymer melts"
+    authors:
+      - family-names: Karmakar
+        given-names: Rahul
+      - family-names: Sastry
+        given-names: Srikanth
+      - family-names: Kumar
+        given-names: Sanat K.
+      - family-names: Patra
+        given-names: Tarak K.
+    journal: "Physical Chemistry Chemical Physics"
+    year: 2025
+    volume: 27
+    start: 6777
+    end: 6785
+    doi: "10.1039/D5CP00632E"
+  - type: article
+    title: "Packing, Phase Separation, and Interface Compatibility of Polymers with Reversible Cross-Links"
+    authors:
+      - family-names: Chankapure
+        given-names: Abhishek S.
+      - family-names: Karmakar
+        given-names: Rahul
+      - family-names: Sastry
+        given-names: Srikanth
+      - family-names: Kumar
+        given-names: Sanat K.
+      - family-names: Patra
+        given-names: Tarak K.
+    journal: "Macromolecules"
+    year: 2026
+    volume: 59
+    issue: 6
+    start: 3354
+    end: 3361
+    doi: "10.1021/acs.macromol.6c00138"

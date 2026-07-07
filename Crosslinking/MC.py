@@ -1,16 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""
-Created on Tue Aug 15 16:27:46 2023
+"""Monte Carlo dynamic crosslinking step.
 
-@author: rahul
+This script is meant to be run after one short LAMMPS MD block has written:
+
+* ``system.data``: current topology and wrapped/unwrapped atom coordinates
+* ``traj-current.lammpstrj``: current atom positions
+* ``pairdistance.dump``: local pair distances from LAMMPS
+
+The MC move set is reversible crosslink creation/breaking, not bond exchange.
+Accepted creation moves add one type-2 crosslink bond. Accepted breaking moves
+remove one existing crosslink bond. The chemical potential ``mu`` biases the
+equilibrium number of crosslinks.
 """
 
 import numpy as np
 import math
 import random
 import time
-import subprocess
 #seed_value = 44  # You can use any integer value as the seed
 #random.seed(seed_value)
 
@@ -54,7 +61,7 @@ def build_verlet_list2(x,y,z, box_size, cutoff,chain_length): #verlet neighbour 
                     verlet_list[j].append(i)
                     distance_list[i].append(distance)
                     distance_list[j].append(distance)
-                
+
     return verlet_list , distance_list
 
 def build_verlet_list(x,y,z, box_size, cutoff,chain_length): #verlet neighbour list with 2nd method
@@ -78,7 +85,7 @@ def build_verlet_list(x,y,z, box_size, cutoff,chain_length): #verlet neighbour l
                         verlet_list[j].append(i)
                         distance_list[i].append(distance)
                         distance_list[j].append(distance)
-                #else: print(atom_id[j], atom_id[i])        
+                #else: print(atom_id[j], atom_id[i])
         else:
             for j in range(i + 1, N_tot):
                 if atom_id[j] != atom_id[i]-1 and atom_id[j] != atom_id[i]+1:
@@ -95,8 +102,8 @@ def build_verlet_list(x,y,z, box_size, cutoff,chain_length): #verlet neighbour l
                         verlet_list[i].append(j)
                         verlet_list[j].append(i)
                         distance_list[i].append(distance)
-                        distance_list[j].append(distance) 
-                #else: print(atom_id[j], atom_id[i])        
+                        distance_list[j].append(distance)
+                #else: print(atom_id[j], atom_id[i])
     return verlet_list , distance_list
 
 def read_pair_distance(filename,verlet_list_test,distance_list_test):
@@ -109,9 +116,9 @@ def read_pair_distance(filename,verlet_list_test,distance_list_test):
             entry = int(s[0])
             break
         i = i + 1
-    #print(entry)  
+    #print(entry)
     fpair.close()
-    fpair = open(filename , 'r') 
+    fpair = open(filename , 'r')
     i = 0
     while True:
         s = fpair.readline().split()
@@ -119,7 +126,7 @@ def read_pair_distance(filename,verlet_list_test,distance_list_test):
         if i%(entry+9) == 0 :
             j = 0
         if j==1:
-            time = int(s[0])      
+            time = int(s[0])
         if j > 8:
             atom1 = int(s[1])
             atom2 = int(s[2])
@@ -143,7 +150,7 @@ def read_lammps_traj(filename,natoms):
         if i%(natoms+9) == 0 :
             j = 0
         if j==1:
-            time = int(s[0])     
+            time = int(s[0])
         if j > 8 :
             atom_id.append(int(s[0]))
             mol_id.append(int(s[1]))
@@ -151,11 +158,11 @@ def read_lammps_traj(filename,natoms):
             x.append(float(s[3]))
             y.append(float(s[4]))
             z.append(float(s[5]))
-        j = j +1	
-        i = i +1      
-    
-        
-        
+        j = j +1
+        i = i +1
+
+
+
     return time
 
 def read_lammps_data_file(filename):
@@ -175,7 +182,7 @@ def read_lammps_data_file(filename):
         #bond_lines = []
         #timestep = None
         crosslink_monomer = []
-        
+
         # iterate over each line in the file
         i = 0
         while i < len(lines):
@@ -202,8 +209,8 @@ def read_lammps_data_file(filename):
                     z1[atom_id1[j]-1] = float(lines[i+j+2].split()[6])
                     iz1[atom_id1[j]-1] = int(lines[i+j+2].split()[9])
                     #print(atom_id[j],bead_id[j],x[j],y[j],z[j])
-                    
-            if "Bonds" in lines[i]:  
+
+            if "Bonds" in lines[i]:
                 #bond_array = np.zeros((bonds,4))
                 #bond_id = []
                 #bond_1  = []
@@ -216,20 +223,20 @@ def read_lammps_data_file(filename):
                         Nbond_id.append(bond_id)
                         Nbond_1.append(bond_1)
                         Nbond_2.append(bond_2)
-                    if bond_id ==2 or bond_id ==3:    
-                        if bond_1 not in crosslink_monomer: 
+                    if bond_id ==2 or bond_id ==3:
+                        if bond_1 not in crosslink_monomer:
                             crosslink_monomer.append(bond_1)
-                        if bond_2 not in crosslink_monomer: 
+                        if bond_2 not in crosslink_monomer:
                             crosslink_monomer.append(bond_2)
                         crosslink_bond_id.append(bond_id)
-                        crosslink_bond1.append(bond_1)    
-                        crosslink_bond2.append(bond_2)    
+                        crosslink_bond1.append(bond_1)
+                        crosslink_bond2.append(bond_2)
             i += 1
-        
-    
-    
-    
-    return timestep, natoms,bonds, box_dims_list, crosslink_monomer 
+
+
+
+
+    return timestep, natoms,bonds, box_dims_list, crosslink_monomer
 
 crosslink_bead_type = [2]
 N_tot = 10000
@@ -280,84 +287,11 @@ print('Total Number of atoms:', N_tot)
 print('Total normal bonds: ' ,U_bond)
 print('Chain length in no crosslink state is:', chain_length)
 print('Number of crosslink bonds:', Nb)
-cutoff = 1.49   
-#verlet_list1, distance_list1 = build_verlet_list2(x,y,z, box_dims_list, cutoff,chain_length)
-
-
-
-# Compile the C++ program (if needed)
-# subprocess.run(['g++', 'neighbourlist.cpp', '-o', 'neighbourlist'])
-
-
-
-
-# result = subprocess.run(
-#     ['./neighbourlist', str(N_tot), str(U_bond),str(cutoff)],
-#     capture_output=True,
-#     text=True
-# )
-
-# # Parse the captured output and convert it into a 2D Python list
-# # captured_output = result.stdout.strip()  # Remove leading/trailing whitespace
-# # lines = captured_output.split('\n')
-# # dynamic_2d_list = [list(map(int, line.split())) for line in lines]
-
-# # # Print the captured dynamic 2D list
-# # for row in dynamic_2d_list:
-# #     print(row)
-    
-    
-    
-# Parse the captured output and extract the two dynamic 2D lists
-# captured_output = result.stdout.strip()
-# lists = captured_output.split("List2:")
-# list1_output, list2_output = lists[0], lists[1]
-
-# # Parse list1 output and convert it into a 2D Python list
-# list1_lines = list1_output.strip().split('\n')
-# verlet_list = [list(map(int, line.split())) for line in list1_lines]
-
-# # Parse list2 output and convert it into a 2D Python list
-# list2_lines = list2_output.strip().split('\n')
-# distance_list = [list(map(float, line.split())) for line in list2_lines]
-
-# if verlet_list[0][0] == 0:
-#     verlet_list[0] = []
-#     distance_list[0] = []
-
-# del list1_lines
-# del list2_lines
-# del list1_output
-# del list2_output
-
-# file_neighbourlist = open('neighbourlist.txt' , 'r')
-# verlet_list = [[] for _ in range(N_tot)]
-# i = 0
-# while True:
-#     line = file_neighbourlist.readline()
-#     s = line.split()
-#     # if not s.split: 
-#     for j in range(len(s)):
-#         verlet_list[i].append(int(s[j]))
-#     if not line: break    
-#     i += 1    
-
-# file_distancelist = open('distancelist.txt' , 'r')
-# distance_list = [[] for _ in range(N_tot)]
-# i = 0
-# while True:
-#     line = file_distancelist.readline()
-#     s = line.split()
-#     # if not s.split: 
-#     for j in range(len(s)):
-#         distance_list[i].append(float(s[j]))
-#     if not line: break    
-#     i += 1    
-
+cutoff = 1.49
 
 verlet_list = [[] for _ in range(N_tot)]
 distance_list = [[] for _ in range(N_tot)]
-filepairdis = "pairdistance.dump"            
+filepairdis = "pairdistance.dump"
 
 time_pair_file,entry,verlet_list, distance_list= read_pair_distance(filepairdis,verlet_list,distance_list)
 
@@ -381,29 +315,6 @@ for i in range(len(crosslink_bond1)):
     distance_list[pair1-1].append(bondeddis)
     distance_list[pair2-1].append(bondeddis)
 
-# test_atom = 9279
-# for i in range(3103,3104):
-#     xdis = x[i] - x[test_atom]
-#     xdis = xdis - box_dims_list[0][0]*round(xdis/box_dims_list[0][0])
-#     ydis = y[i] - y[test_atom]
-#     ydis = ydis - box_dims_list[0][1]*round(ydis/box_dims_list[0][1])
-#     zdis = z[i] - z[test_atom]
-#     zdis = zdis - box_dims_list[0][2]*round(zdis/box_dims_list[0][2])
-#     dis = math.sqrt(xdis*xdis+ydis*ydis+zdis*zdis)
-#     print(dis,atom_id[i],atom_id[test_atom],x[test_atom],xdis,y[test_atom],ydis,z[test_atom],zdis)
-
-#%%
-#if verlet_list1 == verlet_list :
-#    print("Both lists are equal.")
-#else:
-#    print("Lists are not equal.")
-
-
-#if distance_list1 == distance_list :
-#    print("Both lists are equal.")
-#else:
-#    print("Lists are not equal.")
-#%%
 with open("MCoutput.txt", 'a+') as file:
             file.writelines(["##----------------------------##"])
             file.close()
@@ -445,19 +356,18 @@ def chooseAtom(iatom,Vlist,Blist): #choose jth atom from ith neighbour list
             count += sortedFactors[i]
     #return 0
 
-#start MC for bond creation
 def Bond_creation(Nb,M):
     #while True:
     Ith = random.choice(atom_id) # The probability to choose ith particle randomly
-    Ithindex = atom_id.index(Ith) 
-    #if Ith not in crosslink_monomer: 
+    Ithindex = atom_id.index(Ith)
+    #if Ith not in crosslink_monomer:
         #break
-    
-    sample = []  
+
+    sample = []
     boltzman_factor_list = []
     if Ith not in crosslink_monomer:
         if verlet_list[Ithindex]:
-            Wi = 0 # initialize the Wi 
+            Wi = 0 # initialize the Wi
             for i in range(len(verlet_list[Ithindex])):
                 #Wi = Wi+ FENE(distance_list[Ithindex][i],K,Rc,eps,T) #summing over all possible bonding partner
                 if atom_id[verlet_list[Ithindex][i]] not in crosslink_monomer:
@@ -469,81 +379,80 @@ def Bond_creation(Nb,M):
             with open("MCoutput.txt", 'a+') as file:
                         file.writelines(["%s no neighbors\n" % (str(Ith))])
                         file.close()
-    else: 
+    else:
         with open("MCoutput.txt", 'a+') as file:
                     file.writelines(["%s no neighbors\n" % (str(Ith))])
                     file.close()
-        
+
     if sample:
         # Iterate over each element in the list and divide by the divisor
         for num in range(len(boltzman_factor_list)):
             boltzman_factor_list[num] = boltzman_factor_list[num]/Wi #boltzman weight for jth neighbour of ith particle
-        
-        
-        Jthindex = chooseAtom(Ithindex,sample,boltzman_factor_list) 
+
+
+        Jthindex = chooseAtom(Ithindex,sample,boltzman_factor_list)
         Jth = atom_id[Jthindex]
         #print(Jthindex,verlet_list[Ithindex])
-        
+
         Wj = 0  # initialize the Wj
         for j in range(len(verlet_list[Jthindex])):
             if atom_id[verlet_list[Jthindex][j]] not in crosslink_monomer:
-                Wj = Wj+ FENE(distance_list[Jthindex][j],K,Rc,eps,T)  #summing over all possible bonding partner  
-                
-            
-        Wij = (Wi*Wj)/(Wi+Wj) 
+                Wj = Wj+ FENE(distance_list[Jthindex][j],K,Rc,eps,T)  #summing over all possible bonding partner
+
+
+        Wij = (Wi*Wj)/(Wi+Wj)
         Z = math.exp(mu/T)
-        Bc =  (Pr/Pf)*(M/(Nb+1))*Z*Wij 
+        Bc =  (Pr/Pf)*(M/(Nb+1))*Z*Wij
 
         randc = random.random() #random number for creating bond
         if randc < Bc :
             crosslink_bond_id.append(2)
             crosslink_bond1.append(atom_id[Ithindex])
             crosslink_bond2.append(atom_id[Jthindex])
-            
-            if atom_id[Ithindex] not in crosslink_monomer:     
+
+            if atom_id[Ithindex] not in crosslink_monomer:
                 crosslink_monomer.append(atom_id[Ithindex])
-            if atom_id[Jthindex] not in crosslink_monomer:     
+            if atom_id[Jthindex] not in crosslink_monomer:
                 crosslink_monomer.append(atom_id[Jthindex])
-            Nb = Nb + 1    
+            Nb = Nb + 1
             M = M - 2
             with open("MCoutput.txt", 'a+') as file:
                         file.writelines(["create bond %s %s\n" % (str(Ith), str(Jth))])
                         file.close()
         #break
-        else: 
+        else:
             with open("MCoutput.txt", 'a+') as file:
                 file.writelines(["not created bond %s %s\n" % (str(Ith), str(Jth))])
-                file.close()  
+                file.close()
         #break
-           
-    return Nb, M   
+
+    return Nb, M
 
 
-#start MC for bond breaking        
 def Bond_breaking(Nb,M):
     if crosslink_bond1:
         Ith = random.choice(crosslink_bond1) #choose a bond i-j ith one
-        
+
         Ithindex = crosslink_bond1.index(Ith) #choose a bond i-j jth one
-        
+
         Jthindex = Ithindex
         Jth = crosslink_bond2[Jthindex]
-        
-        atom_id_pos1 = atom_id.index(Ith) 
-        atom_id_pos2 = atom_id.index(Jth) 
-        
+
+        atom_id_pos1 = atom_id.index(Ith)
+        atom_id_pos2 = atom_id.index(Jth)
+
         Wi = 0 # initialize the Wi
-        
+
         # for i in range(len(verlet_list[atom_id_pos1])): #summing over all possible bonding partner
-        #     if verlet_list[atom_id_pos1][i] not in crosslink_monomer : 
+        #     if verlet_list[atom_id_pos1][i] not in crosslink_monomer :
         #         Wi = Wi+ FENE(distance_list[atom_id_pos1][i],K,Rc,eps,T)
-        
+
         Wj = 0 # initialize the Wj
         # for j in range(len(verlet_list[atom_id_pos2])): #summing over all possible bonding partner
-        #     if verlet_list[atom_id_pos2][j] not in crosslink_monomer :    
+        #     if verlet_list[atom_id_pos2][j] not in crosslink_monomer :
         #         Wj = Wj+ FENE(distance_list[atom_id_pos2][j],K,Rc,eps,T)
-        
-        # Bonded atoms contribution    
+
+        # Bonded atoms contribution
         xdis = x[atom_id_pos1] - x[atom_id_pos2]
         xdis = xdis - box_dims_list[0][0]*round(xdis/box_dims_list[0][0])
         ydis = y[atom_id_pos1] - y[atom_id_pos2]
@@ -555,27 +464,27 @@ def Bond_breaking(Nb,M):
         bondedwij = FENE(bondeddis,K,Rc,eps,T)
         Wi = Wi + bondedwij
         Wj = Wj + bondedwij
-        
-        Wij = (Wi*Wj)/(Wi+Wj) 
+
+        Wij = (Wi*Wj)/(Wi+Wj)
         Z = math.exp(mu/T)
         Bb =  (Pf/Pr)*((Nb)/M/Z/Wij) ### Note: we use Nb instead of Nb + 1 as we are breaking bond.
-        
+
         randb = random.random() #random number for breaking bond
         if randb < Bb :
             del crosslink_bond_id[Ithindex]
             del crosslink_bond1[Ithindex]
             del crosslink_bond2[Jthindex]
             crosslink_monomer.remove(Ith)
-            crosslink_monomer.remove(Jth)     
+            crosslink_monomer.remove(Jth)
             Nb = Nb - 1
             M = M + 2
             with open("MCoutput.txt", 'a+') as file:
                         file.writelines(["delete bond %s %s\n" % (str(Ith), str(Jth))])
                         file.close()
-        else: 
+        else:
             with open("MCoutput.txt", 'a+') as file:
                         file.writelines(["not delete bond %s %s\n" % (str(Ith), str(Jth))])
-                        file.close()  
+                        file.close()
     return Nb, M
 
 #filesave_no1  = open('/home/tarak/Documents/Rahul/Post-doc/IIT-madras/Dynamic-crosslinking/crosslink_scripts/MC-and-MD-dynamic-bond/bond_creation_with_MC.txt', 'w')
@@ -586,12 +495,12 @@ for MC in range(MCstep):
     random_break_create = random.random()
     if random_break_create > Pf:
         Nb,M = Bond_creation(Nb,M)
-        creating_step += 1 
+        creating_step += 1
     else:
-        Nb,M = Bond_breaking(Nb,M)   
+        Nb,M = Bond_breaking(Nb,M)
         breaking_step += 1
     # print(MC, Nb)
-    #print(MC, len(crosslink_bond1)+15200-15200)     
+    #print(MC, len(crosslink_bond1)+15200-15200)
     #print('%d\t%d' % (MC, len(crosslink_bond1)+15200-15200), file=filesave_no2)
     # print('%d\t%d' % (MC, Nb), file=filesave_no2)
 # filesave_no2.close()
@@ -604,25 +513,20 @@ print('Current Reactive beads' , len(crosslink_monomer))
 # Modify atom id
 for atom in range(N_tot):
     if atom_id[atom] in crosslink_monomer:
-        bond_contents[28+atom] = str(atom_id[atom])+ ' ' + str(mol_id[atom])+ ' ' + str(2) + ' ' + str(0) + ' ' + str(x1[atom])+ ' ' + str(y1[atom]) + ' ' + str(z1[atom])+ ' '+ str(ix1[atom])+ ' '+ str(iy1[atom])+ ' '+ str(iz1[atom])+ ' \n' 
-    else:    
+        bond_contents[28+atom] = str(atom_id[atom])+ ' ' + str(mol_id[atom])+ ' ' + str(2) + ' ' + str(0) + ' ' + str(x1[atom])+ ' ' + str(y1[atom]) + ' ' + str(z1[atom])+ ' '+ str(ix1[atom])+ ' '+ str(iy1[atom])+ ' '+ str(iz1[atom])+ ' \n'
+    else:
         bond_contents[28+atom] = str(atom_id[atom])+ ' ' + str(mol_id[atom])+ ' ' + str(1) + ' ' + str(0) + ' ' + str(x1[atom])+ ' ' + str(y1[atom]) + ' ' + str(z1[atom])+ ' '+ str(ix1[atom])+ ' '+ str(iy1[atom])+ ' '+ str(iz1[atom])+ ' \n'
 
 del bond_contents[-Nbonds:]
-bond_contents[4] = str(int(Nb+U_bond))+ '  bonds\n' 
+bond_contents[4] = str(int(Nb+U_bond))+ '  bonds\n'
 for number in range(U_bond):
-    line_number = 32035 + number
-    #bond_contents[line_number] = str(number+1) + ' ' + str(Nbond_id[number]) + ' ' + str(Nbond_1[number]) + ' ' + str(Nbond_2[number]) +'\n'
     bond_contents.append(str(number+1) + ' ' + str(Nbond_id[number]) + ' ' + str(Nbond_1[number]) + ' ' + str(Nbond_2[number]) +'\n')
 for number in range(int(Nb)):
-    line_number = 32035 + number + U_bond
-    #print(number,line_number)
-    #bond_contents[line_number] = str(number+1+15200) #+ ' ' + str(crosslink_bond_id[number]) + ' ' + str(crosslink_bond1[number]) + ' ' + str(crosslink_bond2[number]) +'\n'  
     bond_contents.append(str(number+1+U_bond)+ ' ' + str(crosslink_bond_id[number]) + ' ' + str(crosslink_bond1[number]) + ' ' + str(crosslink_bond2[number]) +'\n')
 system_file_bond_update = open("system.data", "w")
-system_file_bond_update.writelines(bond_contents) 
-system_file_bond_update.close()   
+system_file_bond_update.writelines(bond_contents)
+system_file_bond_update.close()
 end_time = time.time()
 elapsed_time = end_time - start_time
 
-print(f"Elapsed time: {elapsed_time:.6f} seconds")   
+print(f"Elapsed time: {elapsed_time:.6f} seconds")
